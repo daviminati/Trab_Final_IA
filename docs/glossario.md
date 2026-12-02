@@ -35,8 +35,10 @@
 * **Tokens Especiais (Special Tokens):** Tokens reservados com funções estruturais e de controle (ex: `<|unk|>` para caracteres desconhecidos e `<|endoftext|>` para marcar o encerramento de sequências).
 * **Janela Deslizante (Sliding Window):** Técnica de amostragem de dados que desloca um bloco de tamanho fixo sobre um texto para extrair os pares de entrada ($X$) e alvo ($Y$, deslocado de uma posição) no treinamento auto-supervisionado.
 * **Embedding de Token (Token Embedding):** Camada de mapeamento que converte um Token ID discreto em um vetor denso e contínuo de dimensão fixa ($d_{emb}$), capaz de capturar relações semânticas.
-* **Embedding Positional (Positional Embedding):** Vetor denso somado ao embedding do token para codificar a ordem ou posição ordinal do token na sequência, compensando a invariância posicional da atenção.
+* **Embedding Posicional (Positional Embedding):** Vetor denso somado ao embedding do token para codificar a ordem ou posição ordinal do token na sequência, compensando a invariância posicional da atenção.
 * **Tamanho do Contexto (Context Length):** Quantidade máxima de tokens que o modelo consegue processar simultaneamente em uma única passada pela rede.
+
+---
 
 ## Capítulo 3: Codificação de Mecanismos de Atenção (Coding Attention Mechanisms)
 
@@ -53,7 +55,8 @@
 * **Número de Heads ($h$):** Quantidade de subespaços paralelos independentes em uma camada de *Multi-Head Attention*, dividindo a dimensão total do embedding de forma proporcional.
 * **Dimensão da Head ($d_h$):** A dimensionalidade de cada cabeça de atenção individual, calculada tipicamente como a dimensão total do embedding dividida pelo número de heads ($d_h = d_{emb} / h$).
 * **Matriz de Atenção (Attention Matrix / Attention Weights):** Matriz estocástica resultante da aplicação da função *softmax* sobre as pontuações de atenção normalizadas, cujas linhas somam 1 e indicam o peso relativo que cada token atribui aos demais.
-(Autor: Elian Duarte)
+
+---
 
 ## Capítulo 4: Implementando um Modelo GPT do Zero para Gerar Texto
 
@@ -67,7 +70,9 @@
 * **Cabeça de Modelo de Linguagem (Language Model Head):** Camada linear final da arquitetura que mapeia a representação vetorial oculta de volta para o espaço dimensional do vocabulário do tokenizer.
 * **Inferência e Geração Autorregressiva (Autoregressive Generation):** Processo sequencial em que o modelo prevê um token por vez e alimenta a saída de volta à entrada para gerar texto coerente.
 
-## Glossário do Capítulo 5: Treinamento, Avaliação e Geração de Texto
+---
+
+## Capítulo 5: Treinamento, Avaliação e Geração de Texto
 
 * **Cross-Entropy Loss (Perda de Entropia Cruzada):** Função de custo que mede a divergência entre a distribuição de probabilidade prevista pelos *logits* e os tokens reais alvo. No treinamento, ela avalia o erro global do modelo comparando o vocabulário previsto pelo *LM Head* com os rótulos corretos do texto.
 * **Perplexity (Perplexidade):** Métrica interpretável baseada na exponencial da perda de entropia cruzada ($e^{\text{loss}}$). Indica o grau de incerteza do modelo na predição; quanto menor a perplexidade, melhor o modelo prevê o próximo token.
@@ -76,3 +81,27 @@
 * **Decodificação por Temperatura (Temperature Scaling):** Técnica que divide os *logits* por um fator $T$ antes do *Softmax*, controlando a aleatoriedade das previsões. Temperaturas baixas geram textos determinísticos, enquanto temperaturas altas aumentam a diversidade e criatividade.
 * **Top-k Sampling:** Estratégia de filtragem que restringe a amostragem apenas aos $k$ tokens com maiores probabilidades. Elimina previsões de probabilidade desprezível geradas pelo modelo, mantendo o texto coerente.
 * **State Dict (Checkpointing):** Dicionário em PyTorch que armazena todos os tensores de pesos aprendidos pelo modelo. Permite salvar o estado treinado em disco (`.pth`) para retomada posterior de inferência ou fine-tuning.
+
+---
+
+## Capítulo 6: Carregamento de Pesos Pré-treinados e Fine-Tuning para Classificação
+
+* **Pretrained Weights (Pesos Pré-treinados):** Conjunto de parâmetros otimizados de um modelo treinado previamente em grandes corpora de texto (como o GPT-2 da OpenAI), prontos para serem carregados na arquitetura desenvolvida para inferência direta ou como ponto de partida para adaptações.
+* **Transfer Learning (Aprendizado por Transferência):** Técnica em que o conhecimento geral adquirido durante o pré-treinamento de um modelo amplo é reaproveitado e transferido para resolver uma nova tarefa específica com um volume reduzido de dados.
+* **Fine-Tuning (Ajuste Fino):** Processo de retreinamento de um modelo pré-treinado em um conjunto de dados específico (supervisionado) para adaptar seus pesos a uma tarefa ou domínio particular.
+* **Classification Fine-Tuning (Ajuste Fino para Classificação):** Adaptação da arquitetura de um modelo de linguagem pré-treinado para prever categorias ou rótulos discretos em vez de gerar texto livre.
+* **Classification Head (Cabeça de Classificação):** Camada linear de saída substituta (`nn.Linear(emb_dim, num_classes)`) conectada à representação do último token para produzir os logits correspondentes às classes do problema (ex: Spam vs. Não Spam).
+* **Frozen Layers (Camadas Congeladas):** Blocos ou parâmetros do modelo cujos gradientes são desativados (`requires_grad = False`), impedindo sua atualização durante o treinamento para preservar o conhecimento pré-treinado e reduzir custos computacionais.
+* **Trainable Parameters (Parâmetros Treináveis):** Subconjunto de parâmetros do modelo que mantêm os gradientes ativos (`requires_grad = True`) e são efetivamente atualizados pelo otimizador durante o processo de fine-tuning.
+* **Training Batch (Lote de Treinamento para Classificação):** Agrupamento de sequências de texto padronizadas (frequentemente ajustadas via *padding*) acompanhadas por seus respectivos rótulos supervisionados para processamento matricial em um passo de otimização.
+* **Classification Accuracy (Acurácia de Classificação):** Métrica de avaliação que calcula o percentual de amostras classificadas corretamente pelo modelo em relação ao total de exemplos preditos ($\text{Predições Corretas} / \text{Total de Exemplos}$).
+* **Evaluation Dataset (Conjunto de Dados de Avaliação):** Subconjunto de dados (validação e teste) isolado e não utilizado durante o treinamento, empregado para medir a capacidade de generalização e evitar *overfitting*.
+
+---
+
+## Capítulo 7: Instruction Fine-Tuning e Avaliação de Respostas
+
+* **Supervised Fine-Tuning (SFT / Ajuste Fino Supervisionado):** Treinamento supervisionado realizado a partir de pares diretos de entrada e resposta esperada para orientar o comportamento do modelo em tarefas estruturadas.
+* **Instruction Fine-Tuning (Ajuste Fino de Instruções):** Técnica de ajuste supervisionado aplicada a modelos pré-treinados para ensiná-los a interpretar ordens, perguntas e comandos expressos em linguagem natural, transformando o gerador básico de texto em um assistente conversacional.
+* **Instruction Dataset (Conjunto de Dados de Instruções):** Coleção estruturada de dados compostos tipicamente por uma instrução (`instruction`), uma entrada de contexto opcional (`input`) e a resposta desejada (`output`), organizados via templates de prompt (ex: formato Alpaca).
+* **Response Evaluation (Avaliação de Respostas):** Processo de análise qualitativa e quantitativa das respostas produzidas por um modelo ajustado por instruções, mensurando critérios como correção factual, aderência ao comando, fluidez e concisão.
